@@ -67,7 +67,7 @@
       "name": "Why does Windows say “Windows protected your PC”?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The preview installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose More info, then Run anyway. Signing comes with the same certificate as the microphone driver."
+        "text": "The preview installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose More info, then Run anyway. Code signing for the installer is being set up through the SignPath Foundation open source program; see the code signing policy at pocketwebcam.com/code-signing."
       }
     },
     {
@@ -147,6 +147,7 @@
 
         <h2 id="install">Install</h2>
         <p><a class="btn btn-primary" href="https://downloads.pocketwebcam.com/windows/PocketWebcam-Setup-0.2.0.exe">Download for Windows 11 (33 MB)</a></p>
+        <p><a href="/code-signing">Code signing policy</a></p>
         <ol>
           <li>Run <code>PocketWebcam-Setup-0.2.0.exe</code>. Windows may say “Windows protected your PC” because the preview isn’t signed yet: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
           <li>Allow the administrator prompt. Setup needs it once, to install the virtual camera and a firewall rule that lets the app find your phone on private networks.</li>
@@ -170,7 +171,7 @@
         <h3>Can I use the phone’s microphone on Windows?</h3>
         <p>Not yet. Windows only accepts a new microphone from a driver that Microsoft has signed, and the signing certificate costs money every year. It’s the next thing donations pay for. Until then, use your computer’s own microphone.</p>
         <h3>Why does Windows say “Windows protected your PC”?</h3>
-        <p>The preview installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose More info, then Run anyway. Signing comes with the same certificate as the microphone driver.</p>
+        <p>The preview installer isn’t code-signed yet, so SmartScreen doesn’t know it. Choose More info, then Run anyway. Code signing for the installer is being set up through the SignPath Foundation open source program: see the <a href="/code-signing">code signing policy</a>.</p>
         <h3>Why doesn’t the desktop app find my phone?</h3>
         <p>The installer allows phone discovery (mDNS, UDP port 5353) on private networks only. If Windows treats your Wi-Fi as a public network, set it to private in Settings → Network & internet, or open “Connect by IP address” in the desktop app and type the address your phone shows. Guest networks often block devices from seeing each other.</p>
         <h3>Which apps can use the camera?</h3>
@@ -195,6 +196,7 @@
           <li><a href="/help">Help</a></li>
           <li><a href="/donate">Donate</a></li>
           <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/code-signing">Code signing policy</a></li>
           <li><a href="mailto:hello@pocketwebcam.com">hello@pocketwebcam.com</a></li>
         </ul>
       </div>

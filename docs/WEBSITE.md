@@ -9,6 +9,7 @@ Static site: plain HTML + CSS, no build step, no JavaScript, no third-party requ
 | `index.html` | `/` home |
 | `download.html` | `/download` (linked from the iPhone app) |
 | `privacy.html` | `/privacy` (linked from the iPhone app; required for App Review) |
+| `code-signing.html` | `/code-signing` code signing policy, required by the SignPath Foundation program (linked from every footer and the Windows download spots; see `receiver/packaging/windows/signpath/README.md`) |
 | `help.html` | `/help` troubleshooting |
 | `linux.html` | `/linux` Linux setup guide (SEO landing page; keep distro "tested" labels honest) |
 | `windows.html` | `/windows` Windows 11 setup guide (SEO landing page; HowTo + FAQPage JSON-LD; says "preview" until Windows is tested) |

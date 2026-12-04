@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code signing policy · Pocket Webcam</title>
+  <meta name="description" content="How Pocket Webcam's Windows files are code signed: free code signing by SignPath.io, certificate by SignPath Foundation, built from the public source code.">
+  <link rel="canonical" href="https://pocketwebcam.com/code-signing">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pocket Webcam">
+  <meta property="og:title" content="Code signing policy · Pocket Webcam">
+  <meta property="og:description" content="How Pocket Webcam's Windows files are code signed: free code signing by SignPath.io, certificate by SignPath Foundation, built from the public source code.">
+  <meta property="og:url" content="https://pocketwebcam.com/code-signing">
+  <meta property="og:image" content="https://pocketwebcam.com/assets/og-image.png?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pocket Webcam: use your iPhone as a webcam on Windows and Linux">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/style.css?v=2">
+  <meta name="theme-color" content="#0b0b0c">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Main">
+      <a class="brand" href="/">
+        <img src="/assets/favicon.svg" alt="" width="28" height="28">
+        Pocket Webcam
+      </a>
+      <ul class="nav-links">
+        <li><a href="/#how">How it works</a></li>
+        <li><a href="/#features">Features</a></li>
+        <li><a href="/linux">Linux</a></li>
+        <li><a href="/windows">Windows</a></li>
+        <li><a href="/help">Help</a></li>
+        <li><a class="btn btn-primary btn-small" href="/download">Download</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="page">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Code signing policy</h1>
+        <p>The Windows app and its installer are code signed, so Windows can show who made them and that nobody changed them after they were built.</p>
+      </div>
+
+      <div class="prose">
+        <p class="updated">Last updated: 4 December 2026</p>
+
+        <p><strong>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</strong></p>
+
+        <h2>What is signed</h2>
+        <p>
+          The Windows installer (<code>PocketWebcam-Setup-&lt;version&gt;.exe</code>) and the program files Pocket Webcam
+          writes itself: <code>pocketwebcam-app.exe</code>, <code>pocketwebcam.exe</code> and
+          <code>pocketwebcam_camera.dll</code>. The GStreamer libraries the app ships with are made by the
+          <a href="https://gstreamer.freedesktop.org">GStreamer project</a> and are included as they are, without
+          our signature.
+        </p>
+        <p>
+          Windows shows the publisher as <strong>SignPath Foundation</strong>. If the installer has no valid signature
+          from SignPath Foundation, don’t run it, and please tell us at
+          <a href="mailto:hello@pocketwebcam.com">hello@pocketwebcam.com</a>.
+        </p>
+
+        <h2>How releases are built and signed</h2>
+        <p>
+          Pocket Webcam is open source under the MIT license. The source code is public at
+          <a href="https://github.com/Joorg04/pocketwebcam">github.com/Joorg04/pocketwebcam</a>.
+          Signed files are built only by the project’s GitHub Actions workflow, on GitHub’s own build machines, from
+          that repository. SignPath checks that the files come from that build before it signs them, and every
+          release is signed only after a person on the team approves it.
+        </p>
+
+        <h2>Team</h2>
+        <ul>
+          <li>Committers and reviewers: <a href="https://github.com/Joorg04">Nicolai Jørgensen (Joorg04)</a></li>
+          <li>Approvers: <a href="https://github.com/Joorg04">Nicolai Jørgensen (Joorg04)</a></li>
+        </ul>
+        <p>
+          Changes from anyone outside the team (pull requests) are reviewed before they are merged. Everyone on the
+          team uses two-factor sign-in for GitHub and SignPath.
+        </p>
+
+        <h2>Privacy</h2>
+        <p>
+          This program will not transfer any information to other networked systems unless specifically requested
+          by the user or the person installing or operating it. Pocket Webcam only connects to the phone you pair
+          with it, on your own network. Details: <a href="/privacy">privacy policy</a>.
+        </p>
+
+        <h2>What the installer changes</h2>
+        <p>
+          Setup lists these before it changes anything: it adds the “Pocket Webcam” camera to Windows, a Windows
+          Firewall rule that lets the app find your phone on private networks, and Start menu entries.
+          Uninstalling (Settings → Apps) removes all of them.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <span>© 2026 Pocket Webcam</span>
+        <ul class="footer-links">
+          <li><a href="/download">Download</a></li>
+          <li><a href="/linux">Linux</a></li>
+          <li><a href="/windows">Windows</a></li>
+          <li><a href="/help">Help</a></li>
+          <li><a href="/donate">Donate</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="/code-signing" aria-current="page">Code signing policy</a></li>
+          <li><a href="mailto:hello@pocketwebcam.com">hello@pocketwebcam.com</a></li>
+        </ul>
+      </div>
+      <p class="legal">iPhone is a trademark of Apple Inc., registered in the U.S. and other countries. Android is a trademark of Google LLC. Pocket Webcam is not affiliated with Apple or Google.</p>
+    </div>
+  </footer>
+</body>
+</html>
