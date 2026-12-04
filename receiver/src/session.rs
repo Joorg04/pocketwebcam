@@ -711,9 +711,10 @@ mod tests {
         let trust = trust();
         let (phone, _) = Identity::generate().unwrap();
         let (addr, server) = test_phone::spawn(phone, |mut a| {
-            read_message(&mut a.stream).unwrap();
-            // The phone's person never answers; the computer gives up first.
-            read_message(&mut a.stream).is_err()
+            // The phone's person never answers; the computer gives up first. On Windows the
+            // computer closing with data still unread aborts the connection, so even the
+            // first read can fail.
+            read_message(&mut a.stream).is_err() || read_message(&mut a.stream).is_err()
         });
         let prompt = Arc::new(CodePrompt::default());
         let canceller = {
