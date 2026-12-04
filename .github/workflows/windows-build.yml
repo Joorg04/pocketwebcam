@@ -5,11 +5,18 @@
 #   PocketWebcam-Setup -> PocketWebcam-Setup-<version>.exe
 # Download the latest one:
 #   gh run download -R Joorg04/pocketwebcam -n PocketWebcam-Setup
+# On version tags the exe/dll files and the installer are code signed through SignPath
+# (receiver/packaging/windows/signpath/README.md); each signing waits for an approval there.
 # See docs/WINDOWS_PLAN.md.
 name: Windows build
 
 on:
   workflow_dispatch:
+    inputs:
+      sign:
+        description: "Code sign through SignPath (needs two approvals there)"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]  # also attaches the installer to that version's draft release
     branches: [master]
@@ -20,6 +27,7 @@ on:
 
 permissions:
   contents: write  # for the draft release on version tags
+  actions: read    # SignPath reads the unsigned files from this run's artifacts
 
 env:
   GST_VERSION: 1.28.8
@@ -28,12 +36,28 @@ env:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 180  # signing waits up to an hour per approval
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+
+      - name: Version and signing
+        id: meta
+        shell: bash
+        env:
+          SIGNPATH_ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          WANT_SIGN: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.sign == true }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' receiver/Cargo.toml | head -1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$WANT_SIGN" = true ] && [ -n "$SIGNPATH_ORG" ]; then sign=true; else sign=false; fi
+          echo "sign=$sign" >> "$GITHUB_OUTPUT"
+          echo "Version $version, code signing: $sign"
+          if [ "$WANT_SIGN" = true ] && [ "$sign" = false ]; then
+            echo "::warning::Not code signed: SignPath isn't set up (receiver/packaging/windows/signpath/README.md)"
+          fi
 
       - name: Cache GStreamer
         id: gst-cache
@@ -176,9 +200,54 @@ jobs:
           if ($missing) { throw "missing from the bundled plugins: $($missing -join ', ')" }
           "All $($elements.Count) elements found"
 
+      # Code signing, part 1: our own exe and dll files, before the installer packs them.
+      - name: Collect files to sign
+        if: steps.meta.outputs.sign == 'true'
+        run: |
+          New-Item -ItemType Directory -Force unsigned-binaries | Out-Null
+          foreach ($f in "pocketwebcam-app.exe", "pocketwebcam.exe", "pocketwebcam_camera.dll") {
+            Copy-Item "dist\PocketWebcam\$f" unsigned-binaries
+          }
+
+      - name: Upload files to sign
+        if: steps.meta.outputs.sign == 'true'
+        id: unsigned-binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-binaries
+          path: unsigned-binaries
+          retention-days: 1
+
+      - name: Sign exe and dll files (approve in SignPath)
+        if: steps.meta.outputs.sign == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: binaries
+          github-artifact-id: ${{ steps.unsigned-binaries.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-binaries
+          parameters: |
+            version: ${{ toJSON(steps.meta.outputs.version) }}
+
+      - name: Use the signed exe and dll files
+        if: steps.meta.outputs.sign == 'true'
+        run: |
+          foreach ($f in Get-ChildItem signed-binaries -File) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            if ($sig.Status -ne 'Valid') { throw "$($f.Name): signature $($sig.Status)" }
+            "{0}: signed by {1}" -f $f.Name, $sig.SignerCertificate.Subject
+            Copy-Item $f.FullName "dist\PocketWebcam\$($f.Name)" -Force
+          }
+          if ((Get-ChildItem signed-binaries -File).Count -ne 3) { throw "expected 3 signed files" }
+
       - name: Installer
         run: |
-          $version = (Select-String -Path receiver\Cargo.toml -Pattern '^version = "(.+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $version = "${{ steps.meta.outputs.version }}"
           $iscc = Get-Command iscc -ErrorAction SilentlyContinue
           if (-not $iscc) {
             choco install innosetup -y --no-progress
@@ -187,6 +256,42 @@ jobs:
           & $iscc.Source /Q "/O$pwd\installer" "/DAppVersion=$version" "/DDistDir=$pwd\dist\PocketWebcam" receiver\packaging\windows\pocketwebcam.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
           Get-ChildItem installer | ForEach-Object { "{0}: {1:N0} MB" -f $_.Name, ($_.Length / 1MB) }
+
+      # Code signing, part 2: the installer.
+      - name: Upload installer to sign
+        if: steps.meta.outputs.sign == 'true'
+        id: unsigned-installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: installer
+          retention-days: 1
+
+      - name: Sign installer (approve in SignPath)
+        if: steps.meta.outputs.sign == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: installer
+          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-installer
+          parameters: |
+            version: ${{ toJSON(steps.meta.outputs.version) }}
+
+      - name: Use the signed installer
+        if: steps.meta.outputs.sign == 'true'
+        run: |
+          $exe = Get-ChildItem signed-installer -Filter *.exe
+          if ($exe.Count -ne 1) { throw "expected 1 signed installer" }
+          $sig = Get-AuthenticodeSignature $exe.FullName
+          if ($sig.Status -ne 'Valid') { throw "$($exe.Name): signature $($sig.Status)" }
+          "{0}: signed by {1}" -f $exe.Name, $sig.SignerCertificate.Subject
+          Copy-Item $exe.FullName "installer\$($exe.Name)" -Force
 
       - name: Checksum
         # SHA256SUMS.txt goes next to the installer (same format as `sha256sum`), so the

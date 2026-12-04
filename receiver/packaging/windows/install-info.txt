@@ -1,0 +1,18 @@
+Pocket Webcam turns your phone into a webcam for this PC.
+
+Besides copying the app to Program Files, Setup makes these changes to Windows:
+
+  * Adds a camera named "Pocket Webcam" that other apps (Zoom, Teams, Discord,
+    your browser) can choose. It shows the video from your phone.
+
+  * Adds a Windows Firewall rule named "Pocket Webcam" that lets the app find
+    your phone on your home or work network (incoming UDP port 5353, private
+    and domain networks only, not public ones).
+
+  * Adds Pocket Webcam to the Start menu (and to the desktop, if you choose).
+
+Uninstalling Pocket Webcam (Settings > Apps) removes all of these again. Your
+settings and paired phones are kept, in case you install it again.
+
+Pocket Webcam only talks to your own phone. It sends nothing to the internet.
+Privacy policy: https://pocketwebcam.com/privacy

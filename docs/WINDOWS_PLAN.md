@@ -105,7 +105,6 @@ Every step is built in CI and, where it shows something new, tested on the user'
   (possibly a missing attribute or format).
 - **Shared memory across session 0** (see above): if the source can't create it with the
   right permissions, fall back to a named pipe or to a file mapping in `ProgramData`.
-- **Code signing:** without a certificate, Windows SmartScreen warns on the installer.
-  Options and costs to decide before a public release.
+- **Code signing:** the installer and our exe/dll files are signed through the free SignPath Foundation open source program (decided 2026-12-04; `receiver/packaging/windows/signpath/README.md`). It does not cover the kernel mic driver, which still needs an EV certificate.
 - **GStreamer size:** the runtime adds roughly 100 MB. It can be trimmed to the plugins
   we use.

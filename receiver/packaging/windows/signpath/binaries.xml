@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "binaries": our own three Windows files, signed before
+     the installer is built. The workflow uploads them as a zip (actions/upload-artifact).
+     GStreamer's DLLs and gst-plugin-scanner.exe are upstream files and are not signed. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="Pocket Webcam" product-version="${version}">
+      <include path="pocketwebcam-app.exe" />
+      <include path="pocketwebcam.exe" />
+      <include path="pocketwebcam_camera.dll" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

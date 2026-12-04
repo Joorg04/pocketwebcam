@@ -4,7 +4,7 @@
 ; phone discovery and a Start menu entry. The uninstaller undoes all of it.
 
 #ifndef AppVersion
-  #define AppVersion "0.0.0-dev"
+  #define AppVersion "0.0.0"
 #endif
 #ifndef DistDir
   #define DistDir "..\..\..\dist\PocketWebcam"
@@ -18,6 +18,14 @@ AppVersion={#AppVersion}
 AppPublisher=Pocket Webcam
 AppPublisherURL=https://pocketwebcam.com
 AppSupportURL=https://pocketwebcam.com/help
+; Version info in Setup.exe: code signing (SignPath) only signs files that carry it.
+VersionInfoProductName=Pocket Webcam
+VersionInfoVersion={#AppVersion}
+VersionInfoProductVersion={#AppVersion}
+VersionInfoProductTextVersion={#AppVersion}
+VersionInfoDescription=Pocket Webcam Setup
+; Says what Setup changes on the PC before it changes anything.
+InfoBeforeFile=install-info.txt
 ; The camera DLL must live outside user profiles: Windows' camera service loads it.
 DefaultDirName={autopf}\Pocket Webcam
 DisableDirPage=yes
