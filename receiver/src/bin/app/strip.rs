@@ -7,7 +7,7 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use eframe::egui::{
-    self, Align2, Color32, ColorImage, CornerRadius, FontId, Rect, RichText, Sense, Stroke, StrokeKind,
+    self, Color32, ColorImage, CornerRadius, FontId, Rect, RichText, Sense, Stroke, StrokeKind,
     TextureHandle, TextureOptions, Vec2, WidgetInfo, WidgetType,
 };
 use gstreamer as gst;
@@ -560,13 +560,14 @@ fn apply_scene(app: &mut App, scene: &Scene, caps: &Capabilities, state: &State)
     app.engine.set_effects(scene.effects.clone(), true);
 }
 
-fn scene_subtitle(scene: &Scene) -> String {
+/// The scene's details, longest first: a narrow card drops the frame rate before cutting the look.
+fn scene_subtitles(scene: &Scene) -> [String; 2] {
     let size = match (scene.width, scene.height) {
         (3840, 2160) => "4K".to_string(),
         (_, h) => format!("{h}p"),
     };
     let look = scene.effects.look.label();
-    format!("{size} · {} · {look}", scene.fps)
+    [format!("{size} · {} · {look}", scene.fps), format!("{size} · {look}")]
 }
 
 fn scenes_section(app: &mut App, ui: &mut egui::Ui, snap: &Snapshot, width: f32) {
@@ -671,15 +672,20 @@ fn scene_card(ui: &mut egui::Ui, scene: &Scene, selected: bool, modified: bool, 
         title
     };
     painter.galley(rect.left_top() + Vec2::new(12.0, 10.0), title, TEXT);
-    let subtitle = if modified { "Modified".to_string() } else { scene_subtitle(scene) };
     let color = if selected { ACCENT } else { MUTED };
-    painter.text(
-        rect.left_top() + Vec2::new(12.0, 31.0),
-        Align2::LEFT_TOP,
-        subtitle,
-        FontId::proportional(12.0),
-        color.gamma_multiply(fade),
-    );
+    let sub_w = rect.width() - 22.0;
+    let subtitle = if modified {
+        "Modified".to_string()
+    } else {
+        let [full, short] = scene_subtitles(scene);
+        let fits = |t: &str| painter.layout_no_wrap(t.to_string(), FontId::proportional(12.0), color).size().x <= sub_w;
+        if fits(&full) { full } else { short }
+    };
+    // One line, cut with "…" if even the short form can't fit (it used to run past the edge).
+    let mut job = egui::text::LayoutJob::simple_singleline(subtitle, FontId::proportional(12.0), color.gamma_multiply(fade));
+    job.wrap = egui::text::TextWrapping { max_width: sub_w, max_rows: 1, break_anywhere: true, overflow_character: Some('…') };
+    let subtitle = painter.layout_job(job);
+    painter.galley(rect.left_top() + Vec2::new(12.0, 31.0), subtitle, color.gamma_multiply(fade));
     if modified {
         painter.circle_filled(egui::pos2(rect.right() - 12.0, rect.top() + 12.0), 3.5, ACCENT);
     }

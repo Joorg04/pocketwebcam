@@ -450,6 +450,12 @@ impl App {
         let (title, hint) = match (&snap.phone, &snap.connecting) {
             (Some(_), _) => ("Starting video…".to_string(), "The first picture is on its way.".to_string()),
             (None, Some(name)) => (format!("Connecting to {name}…"), "This takes a second or two.".to_string()),
+            // First run: nothing is paired yet, so say how to pair instead of just waiting.
+            (None, None) if snap.phones.is_empty() && snap.paired.is_empty() => (
+                "Pair your phone".to_string(),
+                "Open the menu at the top, choose Pair a phone and scan the code with Pocket Webcam on your phone."
+                    .to_string(),
+            ),
             (None, None) if snap.phones.is_empty() => (
                 "Waiting for your phone".to_string(),
                 "Open Pocket Webcam on your phone. Both devices need to be on the same Wi-Fi.".to_string(),

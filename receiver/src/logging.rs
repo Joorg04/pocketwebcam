@@ -19,9 +19,10 @@ pub fn log_dir() -> PathBuf {
 }
 
 /// Starts logging. `to_file` also writes everything to `pocketwebcam.log` in `log_dir()`
-/// and records crashes there. Set `RUST_LOG=debug` for more detail.
+/// and records crashes there. Set `RUST_LOG=debug` for more detail. The tray library (zbus) logs
+/// every D-Bus call at info, so it is kept to warnings.
 pub fn init(to_file: bool) {
-    let mut builder = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info"));
+    let mut builder = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info,zbus=warn,tracing::span=warn"));
     builder.format_target(false);
     let file = if to_file { open(&log_dir()) } else { None };
     let logging_to_file = file.is_some();

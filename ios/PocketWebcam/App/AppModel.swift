@@ -67,7 +67,7 @@ final class AppModel: ObservableObject {
         }
         config = saved
         capabilities = Capabilities(cameras: [], codecs: [], bitrate: BitrateRange(min: 1_000_000, max: 50_000_000))
-        deviceName = UserDefaults.standard.string(forKey: Keys.deviceName) ?? UIDevice.current.name
+        deviceName = UserDefaults.standard.string(forKey: Keys.deviceName) ?? DeviceModel.defaultName
         if let savedID = UserDefaults.standard.string(forKey: Keys.deviceID), !savedID.isEmpty {
             deviceID = savedID
         } else {

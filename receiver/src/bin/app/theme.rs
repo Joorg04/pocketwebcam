@@ -133,16 +133,23 @@ pub fn apply(ctx: &egui::Context) {
     });
 }
 
-/// Draws a yellow ring around the widget that has keyboard focus. Call once per frame after
-/// everything else, only while the user is navigating with the keyboard.
+/// Draws a white ring, set off by a dark gap, around the widget that has keyboard focus. Call once
+/// per frame after everything else, only while the user is navigating with the keyboard. It is
+/// white rather than the accent so it never looks like the yellow outline of a selected option.
 pub fn focus_ring(ctx: &egui::Context) {
     let Some(id) = ctx.memory(|m| m.focused()) else { return };
     let Some(response) = ctx.read_response(id) else { return };
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Tooltip, egui::Id::new("focus_ring")));
     painter.rect_stroke(
-        response.rect.expand(2.0),
-        CornerRadius::same(RADIUS_CONTROL + 2),
-        Stroke::new(2.0, ACCENT),
+        response.rect.expand(1.0),
+        CornerRadius::same(RADIUS_CONTROL + 1),
+        Stroke::new(2.0, BG),
+        StrokeKind::Outside,
+    );
+    painter.rect_stroke(
+        response.rect.expand(3.0),
+        CornerRadius::same(RADIUS_CONTROL + 3),
+        Stroke::new(2.0, TEXT),
         StrokeKind::Outside,
     );
 }

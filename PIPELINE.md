@@ -1,7 +1,7 @@
 # PIPELINE.md
 
 Rules for the /pipeline agents (planner, workers, reviewer) in this repository.
-See `~/Work/Agentic pipeline/README.md` for how the pipeline works.
+See `~/Work/tools/Agentic pipeline/README.md` for how the pipeline works.
 
 ## Project
 

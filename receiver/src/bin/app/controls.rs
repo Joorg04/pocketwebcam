@@ -634,128 +634,133 @@ pub fn settings_window(app: &mut App, ctx: &egui::Context, snap: &Snapshot) {
             d.last_phone = snap.settings.last_phone.clone();
             d.last_phone_id = snap.settings.last_phone_id.clone();
             d.scenes = snap.settings.scenes.clone();
-            theme::section_label(ui, "Virtual camera");
-            theme::row(ui, "Size", |ui| {
-                let sizes = [(1280, 720, "720p"), (1920, 1080, "1080p"), (2560, 1440, "1440p"), (3840, 2160, "4K")];
-                let current = sizes
-                    .iter()
-                    .find(|s| s.0 == d.width && s.1 == d.height)
-                    .map_or(format!("{} × {}", d.width, d.height), |s| s.2.to_string());
-                egui::ComboBox::from_id_salt("size").selected_text(current).show_ui(ui, |ui| {
-                    for (w, h, name) in sizes {
-                        if ui.selectable_label(d.width == w && d.height == h, name).clicked() {
-                            d.width = w;
-                            d.height = h;
-                        }
-                    }
-                });
-            });
-            theme::row(ui, "Frame rate", |ui| {
-                for n in [60, 30] {
-                    if theme::pill(ui, d.fps == n, &format!("{n}")).clicked() {
-                        d.fps = n;
-                    }
-                }
-            });
-            ui.label(
-                RichText::new("Video from the phone is scaled to fit this size, so changing the phone's resolution never breaks your video call.")
-                    .size(12.0)
-                    .color(MUTED),
-            );
-            ui.add_space(6.0);
-            theme::row(ui, "Device", |ui| {
-                ui.add(
-                    TextEdit::singleline(&mut d.device)
-                        .desired_width(150.0)
-                        .min_size(egui::vec2(0.0, theme::CONTROL_H))
-                        .vertical_align(egui::Align::Center),
-                );
-            });
-            theme::row(ui, "Use the GPU to decode", |ui| {
-                if theme::switch(ui, d.hw_decode, "Use the GPU to decode").changed() {
-                    d.hw_decode = !d.hw_decode;
-                }
-            });
-            ui.add_space(6.0);
-            theme::section_label(ui, "Microphone");
-            match &snap.mic {
-                MicStatus::Ready => {
-                    theme::row(ui, "Use the phone's mic when it connects", |ui| {
-                        if theme::switch(ui, d.mic_auto, "Use the phone's mic when it connects").changed() {
-                            d.mic_auto = !d.mic_auto;
+            // Taller than a small or tiled window: scroll the options, keep Apply and the version visible.
+            let max_h = (ctx.content_rect().height() - 190.0).max(160.0);
+            ScrollArea::vertical().max_height(max_h).auto_shrink([false, true]).show(ui, |ui| {
+                let d = &mut app.ui.draft;
+                theme::section_label(ui, "Virtual camera");
+                theme::row(ui, "Size", |ui| {
+                    let sizes = [(1280, 720, "720p"), (1920, 1080, "1080p"), (2560, 1440, "1440p"), (3840, 2160, "4K")];
+                    let current = sizes
+                        .iter()
+                        .find(|s| s.0 == d.width && s.1 == d.height)
+                        .map_or(format!("{} × {}", d.width, d.height), |s| s.2.to_string());
+                    egui::ComboBox::from_id_salt("size").selected_text(current).show_ui(ui, |ui| {
+                        for (w, h, name) in sizes {
+                            if ui.selectable_label(d.width == w && d.height == h, name).clicked() {
+                                d.width = w;
+                                d.height = h;
+                            }
                         }
                     });
-                    ui.label(RichText::new("Volume boost").size(13.0).color(TEXT));
-                    let mut db = f64::from(d.mic_gain_db);
-                    if theme::slider(ui, &mut db, 0.0..=12.0, 1.0, "Volume boost").changed() {
-                        d.mic_gain_db = db as f32;
-                    }
-                    theme::slider_captions(ui, "Off", "+12 dB");
-                    ui.label(
-                        RichText::new("Other apps see it as \"Pocket Webcam Microphone\". Video calls cancel echo themselves, so no setup is needed.")
-                            .size(12.0)
-                            .color(MUTED),
-                    );
-                }
-                // Windows needs a Microsoft-signed driver for this; donations pay for the certificate.
-                #[cfg(windows)]
-                MicStatus::Unavailable { .. } => {
-                    ui.label(
-                        RichText::new("The phone's microphone isn't on Windows yet. Windows only adds a microphone through a driver that Microsoft has signed, and signing needs a certificate that donations pay for.")
-                            .size(12.0)
-                            .color(MUTED),
-                    );
-                    ui.hyperlink_to(RichText::new("Support Pocket Webcam").size(12.0), DONATE_URL);
-                }
-                #[cfg(not(windows))]
-                MicStatus::Unavailable { reason } => {
-                    ui.label(RichText::new(format!("The phone's microphone can't be used: {reason}")).size(12.0).color(MUTED));
-                }
-            }
-            ui.add_space(6.0);
-            theme::section_label(ui, "Captures");
-            captures_settings(app, ui);
-            let d = &mut app.ui.draft;
-            ui.add_space(6.0);
-            theme::section_label(ui, "Startup");
-            theme::row(ui, "Connect to a phone automatically", |ui| {
-                if theme::switch(ui, d.auto_connect, "Connect to a phone automatically").changed() {
-                    d.auto_connect = !d.auto_connect;
-                }
-            });
-            theme::row(ui, "Start when I log in", |ui| {
-                if theme::switch(ui, app.ui.autostart, "Start when I log in").changed() {
-                    let on = !app.ui.autostart;
-                    let exe = std::env::current_exe().unwrap_or_else(|_| "pocketwebcam-app".into());
-                    match pocketwebcam_receiver::autostart::set_enabled(on, &exe) {
-                        Ok(()) => {
-                            app.ui.autostart = on;
-                            app.ui.autostart_error = None;
+                });
+                theme::row(ui, "Frame rate", |ui| {
+                    for n in [60, 30] {
+                        if theme::pill(ui, d.fps == n, &format!("{n}")).clicked() {
+                            d.fps = n;
                         }
-                        Err(e) => app.ui.autostart_error = Some(format!("Couldn't change this: {e}")),
-                    }
-                }
-            });
-            if let Some(e) = &app.ui.autostart_error {
-                ui.label(RichText::new(e).size(12.0).color(RED));
-            }
-            if app.tray.is_some() {
-                theme::row(ui, "Keep running in the tray when closed", |ui| {
-                    if theme::switch(ui, d.close_to_tray, "Keep running in the tray when closed").changed() {
-                        d.close_to_tray = !d.close_to_tray;
                     }
                 });
-            } else {
                 ui.label(
-                    RichText::new("No system tray found on this desktop, so closing the window quits the app.")
+                    RichText::new("Video from the phone is scaled to fit this size, so changing the phone's resolution never breaks your video call.")
                         .size(12.0)
                         .color(MUTED),
                 );
-            }
+                ui.add_space(6.0);
+                theme::row(ui, "Device", |ui| {
+                    ui.add(
+                        TextEdit::singleline(&mut d.device)
+                            .desired_width(150.0)
+                            .min_size(egui::vec2(0.0, theme::CONTROL_H))
+                            .vertical_align(egui::Align::Center),
+                    );
+                });
+                theme::row(ui, "Use the GPU to decode", |ui| {
+                    if theme::switch(ui, d.hw_decode, "Use the GPU to decode").changed() {
+                        d.hw_decode = !d.hw_decode;
+                    }
+                });
+                ui.add_space(6.0);
+                theme::section_label(ui, "Microphone");
+                match &snap.mic {
+                    MicStatus::Ready => {
+                        theme::row(ui, "Use the phone's mic when it connects", |ui| {
+                            if theme::switch(ui, d.mic_auto, "Use the phone's mic when it connects").changed() {
+                                d.mic_auto = !d.mic_auto;
+                            }
+                        });
+                        ui.label(RichText::new("Volume boost").size(13.0).color(TEXT));
+                        let mut db = f64::from(d.mic_gain_db);
+                        if theme::slider(ui, &mut db, 0.0..=12.0, 1.0, "Volume boost").changed() {
+                            d.mic_gain_db = db as f32;
+                        }
+                        theme::slider_captions(ui, "Off", "+12 dB");
+                        ui.label(
+                            RichText::new("Other apps see it as \"Pocket Webcam Microphone\". Video calls cancel echo themselves, so no setup is needed.")
+                                .size(12.0)
+                                .color(MUTED),
+                        );
+                    }
+                    // Windows needs a Microsoft-signed driver for this; donations pay for the certificate.
+                    #[cfg(windows)]
+                    MicStatus::Unavailable { .. } => {
+                        ui.label(
+                            RichText::new("The phone's microphone isn't on Windows yet. Windows only adds a microphone through a driver that Microsoft has signed, and signing needs a certificate that donations pay for.")
+                                .size(12.0)
+                                .color(MUTED),
+                        );
+                        ui.hyperlink_to(RichText::new("Support Pocket Webcam").size(12.0), DONATE_URL);
+                    }
+                    #[cfg(not(windows))]
+                    MicStatus::Unavailable { reason } => {
+                        ui.label(RichText::new(format!("The phone's microphone can't be used: {reason}")).size(12.0).color(MUTED));
+                    }
+                }
+                ui.add_space(6.0);
+                theme::section_label(ui, "Captures");
+                captures_settings(app, ui);
+                let d = &mut app.ui.draft;
+                ui.add_space(6.0);
+                theme::section_label(ui, "Startup");
+                theme::row(ui, "Connect to a phone automatically", |ui| {
+                    if theme::switch(ui, d.auto_connect, "Connect to a phone automatically").changed() {
+                        d.auto_connect = !d.auto_connect;
+                    }
+                });
+                theme::row(ui, "Start when I log in", |ui| {
+                    if theme::switch(ui, app.ui.autostart, "Start when I log in").changed() {
+                        let on = !app.ui.autostart;
+                        let exe = std::env::current_exe().unwrap_or_else(|_| "pocketwebcam-app".into());
+                        match pocketwebcam_receiver::autostart::set_enabled(on, &exe) {
+                            Ok(()) => {
+                                app.ui.autostart = on;
+                                app.ui.autostart_error = None;
+                            }
+                            Err(e) => app.ui.autostart_error = Some(format!("Couldn't change this: {e}")),
+                        }
+                    }
+                });
+                if let Some(e) = &app.ui.autostart_error {
+                    ui.label(RichText::new(e).size(12.0).color(RED));
+                }
+                if app.tray.is_some() {
+                    theme::row(ui, "Keep running in the tray when closed", |ui| {
+                        if theme::switch(ui, d.close_to_tray, "Keep running in the tray when closed").changed() {
+                            d.close_to_tray = !d.close_to_tray;
+                        }
+                    });
+                } else {
+                    ui.label(
+                        RichText::new("No system tray found on this desktop, so closing the window quits the app.")
+                            .size(12.0)
+                            .color(MUTED),
+                    );
+                }
 
-            ui.add_space(10.0);
-            theme::divider(ui);
-            crate::pairing::paired_list(app, ui, snap);
+                ui.add_space(10.0);
+                theme::divider(ui);
+                crate::pairing::paired_list(app, ui, snap);
+            });
             let d = &mut app.ui.draft;
 
             ui.add_space(10.0);
